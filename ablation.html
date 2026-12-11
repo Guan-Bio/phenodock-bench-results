@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>CellCLIP 实验对照看板</title>
+<style>:root{--ink:#2b2b2b;--quiet:#676767;--line:#dcdcdc;--paper:#ffffff;--wash:#f7f7f7;--accent:#4f4f4f;--dark:#303030;--link:#4e4e4e;--decline:#565656;--mono:ui-monospace,Consolas,monospace}
+.inspect-option{border:0;background:none;padding:0;text-align:left;font-weight:700}
+.inspect-option:hover,.inspect-option[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
+#scores th:has(.inspect-option[aria-pressed=true]){box-shadow:inset 0 -3px var(--accent)}
+#scores [data-column]{cursor:pointer}
+.model-card{margin:16px 0 6px;padding:15px 16px;border:1px solid var(--line);border-radius:6px}
+#model-selection{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:4px 0 12px;overflow-wrap:anywhere}
+#model-selection strong{font-size:15px}#model-selection span{font-weight:650;color:var(--accent)}
+#model-selection small{color:var(--quiet);margin-inline-start:auto}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+#model-settings h4{border-bottom:1px solid var(--line);margin:9px 0 0;padding-bottom:5px;font-size:14px}
+#model-settings dl{margin:0}.setting{display:grid;grid-template-columns:minmax(86px,28%) minmax(0,1fr);gap:8px;padding:5px 8px;border-bottom:1px solid #eeeeee;font-size:13px}
+.setting dt{color:var(--quiet)}.setting dd{margin:0;overflow-wrap:anywhere}.setting small{display:block;color:var(--quiet);font-size:12px}
+.comparing-setting{background:#f1f1f1;box-shadow:inset 3px 0 var(--accent)}.comparing-setting dt,.comparing-setting dd{color:var(--accent);font-weight:650}
+.compare-label{display:inline-block;font-weight:600;font-size:11px;margin-inline-start:5px}
+@media(max-width:920px){.feature-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.model-card{padding:10px}.setting{grid-template-columns:92px minmax(0,1fr)}#model-selection small{margin-inline-start:0}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;color:var(--ink);background:#fcfcfc;font:15px/1.55 "Inter","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}a{color:var(--link)}button,select{font:inherit;color:inherit}button,summary,select{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #868686;outline-offset:2px}button:disabled,select:disabled{cursor:default}.wrap{max-width:1510px;width:94%;margin:0 auto}.top{color:white;background:var(--dark);border-bottom:3px solid #b9b9b9}.top-inner,.intro,.board-title,.section-head,.results-head,.plot-head,.facet-tools,.seg,.top nav{display:flex;align-items:center;justify-content:space-between;gap:12px}.top-inner{min-height:58px}.brand{font-size:22px;font-weight:760;letter-spacing:-.03em}.brand span{color:#cacaca}.top a{color:inherit;text-decoration:none}.top nav{gap:26px;font-size:13px;color:#ebebeb}.intro{padding:32px 0 24px;align-items:flex-end}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.2vw,44px);line-height:1.18;letter-spacing:-.04em}h2{font-size:22px;line-height:1.35}h3{font-size:16px}.intro p,.board-title p,.results-head p,.note,.section-head span{color:var(--quiet);font-size:13px}.intro p{margin-top:7px}.seg{gap:0;padding:3px;background:white;border:1px solid var(--line);border-radius:7px;white-space:nowrap}.seg button,.link,.axis,.chip,.table-button{border:0;background:transparent}.seg button{border-radius:4px;padding:6px 15px;color:var(--quiet);font-size:14px}.seg [aria-pressed=true]{background:var(--dark);color:white;font-weight:650}
+.workspace{display:grid;grid-template-columns:193px minmax(0,1fr);gap:24px;align-items:start}.workspace aside,.board,.section{border:1px solid var(--line);border-radius:8px;background:white}.workspace aside{padding:16px 10px;position:sticky;top:12px}.workspace aside h2{font-size:15px;margin:0 8px 12px}.axis-group+.axis-group{margin-top:12px}.axis-group h3,.facet-block h3{font-size:12px;color:var(--quiet);font-weight:650}.axis-group h3{border-top:1px solid var(--line);padding:11px 8px 4px}.axis{display:block;width:100%;text-align:left;padding:5px 8px;border-radius:4px;font-size:14px}.axis:hover{background:var(--wash)}.axis[aria-pressed=true]{background:#eeeeee;color:var(--accent);font-weight:700;box-shadow:inset 3px 0 #6a6a6a}.board,.section{padding:20px 23px;min-width:0}.board-title{align-items:flex-start}.board-title p{margin-top:4px}.link,.table-button{color:var(--link);font-weight:625;padding:3px 0}.link{font-size:13px;white-space:nowrap}.facets{margin:16px 0 20px;border:1px solid var(--line);border-radius:6px;overflow:hidden}.facets summary{background:var(--wash);padding:9px 13px;font-weight:670;font-size:14px}.facet-tools{justify-content:flex-start;padding:8px 13px 0;font-size:12px;flex-wrap:wrap}.facet-tools select{max-width:100%}select{padding:4px 6px;background:white;border:1px solid #c5c5c5;border-radius:4px;font-size:13px}.facet-block{min-width:0;padding:9px 12px}.facet-block+.facet-block{border-left:1px solid var(--line)}#filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0}.facet-row{padding:6px 0;border-bottom:1px solid #ebebeb;display:flex;flex-direction:column;gap:3px}.facet-row:last-child{border:0}.facet-title{font-size:12px;font-weight:650}.chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:12px;padding:2px 7px;border-radius:4px;border:1px solid #d3d3d3;background:white}.chip[aria-pressed=true]{border-color:#797979;background:#f0f0f0;color:var(--accent);font-weight:650}.chip:disabled{background:#f3f3f3;color:#838383;border-color:#dfdfdf}.chip:disabled[aria-pressed=true]{box-shadow:inset 0 -2px #ababab}.comparing{font-weight:400;color:var(--quiet);margin-left:5px}#chosen{font-size:12px;padding:6px 13px;background:var(--wash);overflow-wrap:anywhere}.results-head{align-items:flex-end;margin:18px 0 8px}.results-head label,.plot-head label{font-size:12px;color:var(--quiet);white-space:nowrap}.scroll{overflow:auto;border-top:2px solid #595959}.scroll table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);border-right:1px solid #e7e7e7}th:last-child,td:last-child{border-right:0}thead th{background:#f3f3f3}tbody th{background:#f9f9f9;white-space:nowrap}.scroll table th:first-child{position:sticky;left:0;z-index:1}.focus-token{color:var(--accent)}.header-name{display:block;min-width:135px;font-size:14px}.sub{display:block;color:var(--quiet);font-size:12px;font-weight:400;margin-top:2px}.refcol{background:#f5f5f5}.metric{font-size:22px;font-weight:680;letter-spacing:-.03em}.improved{color:var(--accent)}.worse{color:var(--decline)}.muted{color:var(--quiet)}.note{margin:8px 0 0}.plot-head{padding:15px 0 5px}.plot{overflow:auto}.plot svg{display:block;width:100%;height:auto;max-height:260px}.plot text,.trajectory text{fill:var(--quiet);font:11px "Microsoft YaHei UI",system-ui,sans-serif}.gridline{stroke:#e4e4e4;stroke-width:1}.empty{color:var(--quiet);padding:14px;background:var(--wash);border-radius:5px}.section{margin:18px 0}.section-head{margin-bottom:12px}.section-head h2{font-size:20px}#run-table tbody tr.selected{background:#f4f4f4}.table-button{text-align:left;text-decoration:underline;text-underline-offset:3px}.details-grid,.archgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.detail-box,.archbox{min-width:0;padding:12px 15px;background:var(--wash);border-radius:5px}.detail-box p,.archbox p{font-size:13px;margin:5px 0;color:var(--quiet)}.archgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.trace{margin-top:12px}.trace summary{color:var(--link);font-size:13px}.trace li{overflow-wrap:anywhere}code{font-family:var(--mono);font-size:.94em}#run-detail table{font-size:12px}.trajectory{overflow:auto}.trajectory svg{min-width:310px;width:100%;height:auto}.status-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.legend-dot{width:7px;height:7px;border-radius:50%;display:inline-block}.backlink{font-size:13px}
+@media(max-width:1050px){.workspace{grid-template-columns:157px minmax(0,1fr);gap:12px}.board,.section{padding:16px}#filters{grid-template-columns:repeat(2,minmax(0,1fr))}.facet-block:last-child{grid-column:1/-1;border-top:1px solid var(--line);border-left:0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.facet-block:last-child h3{grid-column:1/-1}}
+@media(max-width:720px){.wrap{width:94%}.top-inner{min-height:48px}.brand{font-size:18px}.top nav{gap:12px;font-size:12px}.intro{align-items:flex-start;flex-direction:column;padding:20px 0 16px}.workspace{display:block}.workspace aside{position:static;padding:9px 10px;margin-bottom:10px}.workspace aside h2{margin:0 0 5px}.axis-group{display:flex;flex-wrap:wrap;align-items:center;gap:2px}.axis-group h3{border:0;padding:0 6px 0 0}.axis{width:auto;padding:3px 6px;font-size:12px}.axis-group+.axis-group{margin-top:4px}.board,.section{padding:12px}.facet-block{padding:8px}.facet-tools{padding-left:8px}#filters{grid-template-columns:repeat(2,minmax(0,1fr))}.facet-block:last-child{grid-template-columns:repeat(2,1fr)}.results-head,.section-head{align-items:flex-start;flex-wrap:wrap}.metric{font-size:19px}th,td{padding:7px 8px}.details-grid,.archgrid{grid-template-columns:1fr;gap:8px}.note,.board-title p{font-size:12px}.seg button{padding:4px 12px}.section h2,.board h2{font-size:19px}.top nav a:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(min-width:1100px){.facet-row{display:grid;grid-template-columns:81px minmax(0,1fr);align-items:baseline;gap:5px;padding:6px 0}.facet-tools{padding-top:7px}.facet-block{padding-top:6px;padding-bottom:5px}}
+
+/* Topology — a quiet contour field above a compact reading surface. */
+:root{--ink:#252525;--quiet:#5d5d5d;--paper:#ffffff;--wash:#f4f4f4;--line:#d9d9d9;--dark:#1d1d1d;--accent:#4e4e4e;--link:#505050;--mono:"IBM Plex Mono",Consolas,monospace}
+body{background:#f3f3f3}
+.top{background:#191919;color:#e9e9e9;border-bottom:1px solid #444444}
+.top-inner{min-height:52px}.top nav{color:#d5d5d5}.top a:hover{color:white;text-decoration:underline;text-underline-offset:4px}
+.brand{font-weight:550;letter-spacing:-.045em}
+.intro{position:relative;isolation:isolate;overflow:hidden;width:100%;margin:16px auto 18px;padding:32px clamp(18px,3.1vw,50px);min-height:220px;align-items:flex-end;gap:12px;color:#ededed;background:#1b1b1b;border-radius:5px}
+.terrain{position:absolute;pointer-events:none;z-index:-1;inset:0 0 0 21%;overflow:hidden;background:radial-gradient(ellipse at 63% 50%,#2b2b2b,#1b1b1b 74%)}
+.terrain canvas{width:100%;height:100%;display:block}
+.terrain:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1b1b1b 0%,rgba(26,26,26,.95) 8%,rgba(26,26,26,.68) 26%,transparent 56%)}
+.intro-copy{min-width:0}.intro h1{font-size:clamp(31px,3.45vw,55px);font-weight:450;letter-spacing:0;line-height:1.22}
+.intro h1 span{display:block;font:350 clamp(48px,5.5vw,88px)/.99 "Inter","Segoe UI",sans-serif;letter-spacing:-.055em;margin-bottom:8px}
+.intro p{color:#dddddd;font:12px/1.65 var(--mono);margin-top:13px}
+.intro .seg{align-self:flex-end;background:#1b1b1b;color:#eaeaea;border-color:#7f7f7f;flex-shrink:0}
+.seg button{color:#dadada}.seg [aria-pressed=true]{color:#222222;background:#e6e6e6}
+.workspace aside,.board,.section,.facets,.model-card{border-radius:4px}
+.axis[aria-pressed=true]{background:#ededed}.scroll{border-top-color:#3c3c3c}
+.metric{font-family:var(--mono);font-weight:600;letter-spacing:-.045em}
+.refcol{background:#f3f3f3}.gridline{stroke:#e0e0e0}
+@supports(animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){
+ .intro{view-timeline-name:--terrain-section;view-timeline-axis:block}
+ .terrain canvas{transform-origin:66% 48%;animation:contour-zoom linear both;animation-timeline:--terrain-section;animation-range:exit 0% exit 100%}
+ @keyframes contour-zoom{from{transform:scale(1)}to{transform:scale(1.23)}}
+ }
+}
+@media(max-width:720px){
+ .intro{margin:10px 0 12px;min-height:190px;align-items:flex-start;padding:18px;gap:10px}
+ .intro h1 span{font-size:43px;margin-bottom:4px}.intro h1{font-size:28px}
+ .intro p{font-size:11px;max-width:30em;margin-top:7px}
+ .intro .seg{align-self:flex-start}.terrain{left:8%}
+ .terrain:after{background:linear-gradient(90deg,#1b1b1b 0%,rgba(26,26,26,.95) 22%,rgba(26,26,26,.4) 65%,transparent)}
+}
+
+.axis[aria-pressed=true],.chip[aria-pressed=true]:enabled{background:#242424;color:#fff;border-color:#242424}
+.axis[aria-pressed=true]{box-shadow:none}
+.comparing-setting{background:#ededed;box-shadow:inset 3px 0 #202020}
+.improved{color:#202020;font-weight:650}.worse{color:#575757}
+.legend-marker{width:13px;height:13px;vertical-align:-2px}
+::selection{background:#333;color:#fff}
+</style>
+<style>.mast nav.site-sections, .top nav.site-sections {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #71746f;
+  border-radius: 8px;
+  background: #202220;
+  margin-inline-end: auto;
+  font: 500 14px/1.2 system-ui, sans-serif;
+}
+.mast .site-sections a, .top nav.site-sections a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 13px;
+  border-radius: 5px;
+  color: #e0e3db;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-sections a:hover, .top .site-sections a:hover { background: #393c38; color: white; text-decoration: none; }
+.mast .site-sections a[aria-current], .top .site-sections a[aria-current] { color: #171917; background: #e6e9df; font-weight: 650; }
+.site-sections a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.top .top-inner { gap: 18px; }
+@media (max-width: 680px) {
+  .mast.wrap, .top .top-inner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 8px 12px;
+    padding-block: 9px;
+  }
+  .mast .mast-links, .top .top-inner > nav[aria-label="页内导航"] {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+  .mast .site-sections, .top .top-inner > .site-sections { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+}
+@media print { .mast nav.site-sections, .top nav.site-sections { display: none; } }
+</style></head>
+<body>
+<header class="top"><div class="wrap top-inner"><a class="brand" href="#main">CellCLIP</a><nav class="site-sections" aria-label="站点栏目"><a href="results-no-lincs.html">测试成绩</a><a href="ablation.html" aria-current="page">消融实验</a></nav><nav aria-label="页内导航"><a href="#comparison">实验对照</a><a href="#landmark975">975 基因消融</a><a href="#runs">逐次训练</a><a href="#source">架构与来源</a></nav></div></header>
+<main class="wrap" id="main">
+<section class="intro"><div class="terrain" aria-hidden="true"><canvas id="contours"></canvas></div><div class="intro-copy"><h1><span>CellCLIP</span> 实验对照看板</h1><p id="population"></p></div>
+<div class="seg" id="split" aria-label="评估划分"></div></section>
+<section class="workspace" id="comparison">
+<aside><h2>比较哪一项</h2><div id="axes"></div></aside>
+<div class="board">
+<div class="board-title"><div><h2 id="title"></h2><p id="explain"></p></div><button id="reset" class="link">恢复默认</button></div>
+<details class="facets" open><summary>其他特征的固定设置</summary>
+<div class="facet-tools"><label for="preset">从实测组合开始</label><select id="preset"></select></div>
+<div id="filters"></div><div id="chosen"></div></details>
+<div class="results-head"><div><h2>各选项的成绩</h2><p id="coverage"></p></div><label>参照选项 <select id="reference"></select></label></div>
+<div class="scroll"><table id="scores"></table></div>
+<p class="note" id="metric-note"></p>
+<section class="model-card" aria-labelledby="model-card-title">
+<h3 id="model-card-title">当前模型配置</h3>
+<div id="model-selection" aria-live="polite" aria-atomic="true"></div>
+<div id="model-settings"></div>
+</section>
+<div class="plot-head"><h3>各 seed 的表现</h3><label>指标 <select class="metric-choice" id="plot-metric"></select></label></div>
+<div class="plot" id="scatter"></div><p id="scatter-caption" class="note"></p>
+</div>
+</section>
+<section class="section" id="runs"><div class="section-head"><h2>逐次训练与评估</h2><span id="runs-count"></span></div>
+<div class="scroll"><table id="run-table"></table></div><div id="run-detail"></div></section>
+<section class="section" id="source"><div class="section-head"><h2>架构与来源</h2></div><div id="architecture"></div></section>
+<section id="landmark975"><h2>975 基因 Landmark 消融</h2><p>种子 1–5 分别训练，每个种子按内部 dev 选轮，再对检索指标取均值。五视图从 975 基因面板中有字典向量的 973 个基因构建。双特征为 Pharm2D 和 MoLFormer + ChemBERTa；chem 为化学指纹与 RDKit 描述符。</p><div style="overflow-x:auto"><table><thead><tr><th rowspan="2">模型</th><th colspan="3">内部 dev</th><th colspan="3">内部 test</th></tr><tr><th>K50 ↓</th><th>Hits@10 ↑</th><th>MRR ↑</th><th>K50 ↓</th><th>Hits@10 ↑</th><th>MRR ↑</th></tr></thead><tbody><tr><th scope="row">975 基因 Landmark</th><td>64.2</td><td>26.75%</td><td>0.1498</td><td>51.4</td><td>28.86%</td><td>0.1637</td></tr><tr><th scope="row">完整五视图</th><td>65.0</td><td>26.64%</td><td>0.1481</td><td>65.2</td><td>27.61%</td><td>0.1560</td></tr><tr><th scope="row">15 维扰动强度</th><td>65.4</td><td>26.56%</td><td>0.1520</td><td>55.6</td><td>28.44%</td><td>0.1625</td></tr><tr><th scope="row">Pharm2D</th><td>60.8</td><td>27.53%</td><td>0.1515</td><td>52.2</td><td>29.06%</td><td>0.1652</td></tr><tr><th scope="row">化学指纹与 RDKit 描述符</th><td>59.2</td><td>26.80%</td><td>0.1458</td><td>52.0</td><td>29.29%</td><td>0.1688</td></tr><tr><th scope="row">MoLFormer + ChemBERTa</th><td>59.6</td><td>26.59%</td><td>0.1517</td><td>45.8</td><td>29.71%</td><td>0.1719</td></tr><tr><th scope="row">仅加整体变化方向</th><td>64.2</td><td>26.90%</td><td>0.1521</td><td>58.8</td><td>28.16%</td><td>0.1626</td></tr><tr><th scope="row">仅加强上调</th><td>64.2</td><td>27.27%</td><td>0.1515</td><td>55.4</td><td>30.34%</td><td>0.1728</td></tr><tr><th scope="row">仅加强下调</th><td>55.8</td><td>27.35%</td><td>0.1491</td><td>57.0</td><td>28.13%</td><td>0.1607</td></tr><tr><th scope="row">仅加表达排名变化</th><td>62.6</td><td>26.55%</td><td>0.1517</td><td>56.0</td><td>28.85%</td><td>0.1618</td></tr><tr><th scope="row">仅加扰动前高表达</th><td>62.4</td><td>27.22%</td><td>0.1501</td><td>49.6</td><td>29.11%</td><td>0.1641</td></tr><tr><th scope="row">去掉整体变化方向</th><td>67.8</td><td>26.48%</td><td>0.1488</td><td>61.6</td><td>27.73%</td><td>0.1585</td></tr><tr><th scope="row">去掉强上调</th><td>67.2</td><td>26.72%</td><td>0.1474</td><td>61.6</td><td>27.56%</td><td>0.1595</td></tr><tr><th scope="row">去掉强下调</th><td>65.4</td><td>27.02%</td><td>0.1528</td><td>58.6</td><td>28.58%</td><td>0.1617</td></tr><tr><th scope="row">去掉表达排名变化</th><td>66.2</td><td>26.78%</td><td>0.1518</td><td>63.4</td><td>28.48%</td><td>0.1624</td></tr><tr><th scope="row">去掉扰动前高表达</th><td>68.4</td><td>26.62%</td><td>0.1486</td><td>65.4</td><td>27.54%</td><td>0.1585</td></tr><tr><th scope="row">975 + 双特征</th><td>59.8</td><td>27.38%</td><td>0.1519</td><td>47.0</td><td>30.57%</td><td>0.1698</td></tr><tr><th scope="row">975 + 双特征 + chem</th><td>59.8</td><td>27.51%</td><td>0.1495</td><td>44.8</td><td>30.47%</td><td>0.1767</td></tr></tbody></table></div><p><a href="results-no-lincs.html?view=models">查看八个外部测试集及分子分层成绩</a></p><p id="landmark-emerald"><a href="results-no-lincs.html?view=models#landmark-emerald">在「测试成绩 · 模型与消融对比」查看 Emerald Bay 重训成绩</a></p></section></main>
+<script type="application/json" id="coral-data">{"records":[{"architecture":{"accum":8,"adapter_dim":128,"adapters":["cell","molecule"],"affinity":"quadratic","bank_size":8192,"batch":256,"cell_dim":2058,"cell_input":"s0-st-text","cell_representation":"before_delta","cell_text_dims":[1024,2560],"context":{"L1000":0.25,"Tahoe100M":-0.25},"delta_gain":1.5,"direction":"bidirectional","epochs":12,"groups":16,"hidden":1536,"loss":"soft_label","lr":0.0003,"memory":16,"mol_input":"molecule_embedding-text-morgan","mol_text_dim":2560,"monitor":"dev_mrr","morgan_bits":2048,"neighbors":16,"precision":"bf16","projection":384,"schema":2,"similarity":"cosine","temperature":0.11,"text_gain":1.5,"uni_dim":768,"world":1},"background":"97dd043cbecaabe21166d5030b105ae9eeb1d411a3e4c2676bbcb16642e02348","commit":"b38d3bd6d7559b9d2c508d14ad80650c02de3ae8","default":"401","epoch":10,"history":[],"id":"c9b366851266ba36f5d21c9db3d14fd87dd3e5beca6704989868ddd461b18c1d","implementations":{"cell_mode":"3ec53a7d26beb36a7f9b174690d4bb0cd562e9bf280a28c6a5a0a4b6be07d945","cell_text":"bb045a05b3ac47ae2f1387f5671bcf645040f02827bc7b12d84b02a6cb1b1e27","conditioning":"17eed2c0e7c9788d0b46fafdf328b3e955aa0a22132c16cde72aa4f32dcd5282","context":"1da55b7dc47c36d215de10c63222ed9bea7969076495d58de596509439a532fb","deg":"f0e033e30d47888b1b2831a3cce4e4bed58d68138bb3031c4138609eba825e45","deg_encoder":"da0d135677b36a10f664304f21d22a022583c0ea68a9c20ebd8d95cb0dde260b","encoder":"ca03709279e3481967f1dce12b56c8ed73fc285c8b403112f5877179961987e4","mol_text":"3a11bfa924f8ee88642978c0544b89b72085a690747e4762d07d333eb72adc09","morgan":"990c23868b965814b117cf9a6c4dfe45452eadc2171e1f981865ebfc84f10724","neighbors":"17eed2c0e7c9788d0b46fafdf328b3e955aa0a22132c16cde72aa4f32dcd5282","querybank":"d380c2430b7c8488bc3e4b07a5e1a6cc43af0ac38d15b868ea2cb2188986496f","response_memory":"17eed2c0e7c9788d0b46fafdf328b3e955aa0a22132c16cde72aa4f32dcd5282","uni":"0161a42caf1e8bb099235b115840ba69b0a24b8e0ae05f8cd67a0cc9b52ae8bb"},"key":"c967b6d511de9dddb19232109c38b97e0f57451561f734a3935e746c9a03ca52","options":{"cell_mode":"precomputed","cell_text":"@4B","conditioning":"16","context":"on","deg":"Dire","deg_encoder":"@3.7","encoder":"State-S0FT","mol_text":"@4B","morgan":"on","neighbors":"16","querybank":"8192","response_memory":"16","uni":"precomputed"},"protocols":{"dev":"a7cb5594536025856fd6c838832d539ae065d58cbd24067657ff3e8519c43e1a","test":"34583f66da666e27e464b693012fce40002502de31fe734a802428f131310177"},"retrieval_details":{"conditioning":{"mode":"linear","routing_scale":-4,"strength":0.5},"context":{"residual_weight":0},"neighbors":{"exact_weight":0.125,"response_blend":0.25,"text_neighbor_blend":0.5,"text_temperature":1.0,"weight":1.0},"querybank":{"inverse_temperature":0.75,"smoothing_weight":0.0,"weight":1.0},"response_memory":{"gain":0.25,"temperature":0.1,"values":"molecule"},"scope":{"dev":{"all_doses":true,"index_ties":true,"split_candidates":true},"test":{"all_doses":true,"index_ties":true,"split_candidates":true}}},"scores":{"dev":{"candidates":2722,"modes":{"384":{"by_dataset":{"DRUGseq":{"mean_rank":1370.6666666666667,"median_rank":1689.0,"mrr":0.000896143876995441,"queries":3,"top10_hits":0,"top10_pct":0.0,"top1_pct":0.0},"L1000":{"mean_rank":351.46219952671566,"median_rank":39.0,"mrr":0.19924538305071787,"queries":8029,"top10_hits":2727,"top10_pct":33.964379125669446,"top1_pct":12.778677294806325},"Tahoe100M":{"mean_rank":511.1052778944421,"median_rank":94.0,"mrr":0.12110366436309304,"queries":7143,"top10_hits":1443,"top10_pct":20.20159596808064,"top1_pct":7.503849923001541},"sciPlex":{"mean_rank":827.6183644189383,"median_rank":421.0,"mrr":0.06458082529785521,"queries":697,"top10_hits":92,"top10_pct":13.199426111908178,"top1_pct":2.72596843615495}},"mean_rank":444.41009324596774,"median_rank":70.0,"mrr":0.15812753142162447,"queries":15872,"source":"dev_affinity_ablation.json","top10_hits":4262,"top10_pct":26.852318548387093,"top1_pct":9.9609375},"401":{"by_dataset":{"DRUGseq":{"mean_rank":1097.6666666666667,"median_rank":1415.0,"mrr":0.001229668608797708,"queries":3,"top10_hits":0,"top10_pct":0.0,"top1_pct":0.0},"L1000":{"mean_rank":297.1556856395566,"median_rank":39.0,"mrr":0.20421631465086781,"queries":8029,"top10_hits":2751,"top10_pct":34.263295553618136,"top1_pct":13.177232532071242},"Tahoe100M":{"mean_rank":455.1114377712446,"median_rank":84.0,"mrr":0.12487274908074912,"queries":7143,"top10_hits":1655,"top10_pct":23.169536609267816,"top1_pct":7.713845723085538},"sciPlex":{"mean_rank":597.2094691535151,"median_rank":217.0,"mrr":0.07480585535377432,"queries":697,"top10_hits":102,"top10_pct":14.634146341463413,"top1_pct":3.443328550932568}},"mean_rank":381.5695564516129,"median_rank":61.0,"mrr":0.16278743744978677,"queries":15872,"source":"dev_affinity_ablation.json","top10_hits":4508,"top10_pct":28.40221774193548,"top1_pct":10.288558467741936}}},"test":{"candidates":2516,"modes":{"384":{"by_dataset":{"L1000":{"mean_rank":449.7122317596567,"median_rank":58.0,"mrr":0.1797726401776015,"queries":4660,"top10_hits":1470,"top10_pct":31.5450643776824,"top1_pct":11.11587982832618},"Tahoe100M":{"mean_rank":564.5839961436491,"median_rank":178.0,"mrr":0.12113549234430476,"queries":4149,"top10_hits":932,"top10_pct":22.463244155218128,"top1_pct":6.772716317184864}},"mean_rank":503.8163242138722,"median_rank":108.0,"mrr":0.1521548031517929,"queries":8809,"source":"test_affinity_ablation.json","top10_hits":2402,"top10_pct":27.267567260756042,"top1_pct":9.07026904302418},"401":{"by_dataset":{"L1000":{"mean_rank":401.02811158798283,"median_rank":54.0,"mrr":0.18403370349165332,"queries":4660,"top10_hits":1471,"top10_pct":31.566523605150216,"top1_pct":11.351931330472103},"Tahoe100M":{"mean_rank":542.7910339840926,"median_rank":206.0,"mrr":0.12241439842540969,"queries":4149,"top10_hits":854,"top10_pct":20.583273077850084,"top1_pct":7.399373342974211}},"mean_rank":467.79782041094336,"median_rank":100.0,"mrr":0.1550112836120024,"queries":8809,"source":"test_affinity_ablation.json","top10_hits":2325,"top10_pct":26.393461232830063,"top1_pct":9.490294017482121}}}},"seed":1,"sources":{"best.pt":"c9b366851266ba36f5d21c9db3d14fd87dd3e5beca6704989868ddd461b18c1d","config.json":"a19ae9143a25dca1fb45fd01d1f6101c91fe440d6ff4d7777d344ace3701b13a","dev_affinity_ablation.json":"c1f026ff55f69c9001e8344e9bda95e2041e08f152d86dc6f30bdd7c601923a1","evaluation_protocol.json":"e12fce804950bf968482b2ae3e9601b23c8567511e43090cfe6aa405c407aa17","heldout_checkpoint_metrics.json":"147b16ed8c3cda376c5803c9e864b834d4ca392c4b003d81a683bd38f00bceb5","test_affinity_ablation.json":"5e9fb9a0a5b45f974af53245687d6475cf44e9a5bd259b5bba9379d20f2bf043"}}],"schema":1}</script><script>(() => {
+  "use strict";
+  const records = JSON.parse(document.querySelector("#coral-data").textContent).records;
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const fmtInt = x => Number(x).toLocaleString("en-US");
+  const groups = [
+    ["检索", ["score","querybank","conditioning","neighbors","response_memory","context"]],
+    ["细胞侧", ["encoder","cell_mode","deg","deg_encoder","cell_text"]],
+    ["分子侧", ["uni","mol_text","morgan"]]
+  ];
+  const definitions = {
+    score:["打分维度",["401","384"],"用同一个训练权重，比较 401 维和 384 维检索打分。模型的基础投影是 384 维。"],
+    querybank:["训练查询库",["8192","0"],"固定其他模块，比较用于估计候选亲和度的训练查询数量。"],
+    conditioning:["亲和度分组",["16","0"],"比较计算条件亲和度时使用的训练查询组数。"],
+    neighbors:["训练分子近邻",["16","0"],"比较校正候选分子表示时使用的训练分子近邻数量。"],
+    response_memory:["训练响应近邻",["16","0"],"比较校正细胞响应表示时使用的训练响应近邻数量。"],
+    context:["细胞背景校正",["on","off"],"比较是否用训练集估计的细胞背景修正查询表示。具体增益列在架构详情中。"],
+    encoder:["表达编码器",["State-S0FT","State","scGPT","scRep","off"],"比较处理前后表达向量的来源。"],
+    cell_mode:["表达编码方式",["precomputed","lora"],"比较冻结编码器与在线微调。"],
+    deg:["DEG文本for编码",["Dire","Tag","Tag&Dire","Up","Down","CellUpDown","off"],"比较用于生成 DEG 向量的上、下调基因文本。"],
+    deg_encoder:["DEG编码模型",["@3.7","@4B","@8B"],"固定 DEG 文本，比较生成向量的编码器。"],
+    cell_text:["细胞描述向量",["@4B","@8B","@3.7","off"],"比较细胞类型描述使用的文本向量。"],
+    uni:["UniMol2",["precomputed","lora","off"],"比较分子结构向量的输入方式。"],
+    mol_text:["分子描述向量",["@4B","@8B","@3.7","off"],"比较分子描述使用的文本向量。"],
+    morgan:["Morgan 指纹",["on","off"],"在其余输入相同时，比较是否输入 Morgan 分子指纹。"]
+  };
+  const numericAxes = new Set(["querybank","conditioning","neighbors","response_memory"]);
+  const axes = Object.keys(definitions);
+  const metrics = {
+    mrr: ["MRR","↑",4],top10_pct:["Hits@10","↑",2],median_rank:["中位排名","↓",1],
+    k50:["K50","↓",1],mean_rank:["平均排名","↓",1]
+  };
+  const colors = ["#202020","#575757","#757575","#353535","#616161","#454545"];
+  const color = seed => colors[Math.abs(seed-1) % colors.length];
+  const average = values => values.length ? values.reduce((x,y)=>x+y,0)/values.length : null;
+  const unique = values => [...new Set(values)];
+  const optionsFor = key => unique([...definitions[key][1],...records.flatMap(r => key === "score"
+    ? Object.keys(r.scores.dev?.modes || {}).concat(Object.keys(r.scores.test?.modes || {}))
+    : [r.options[key]])]).filter(v => v != null && !(key === "deg_encoder" && v === "off"));
+  const defaultRecord = records.find(r=>r.key==="c967b6d511de9dddb19232109c38b97e0f57451561f734a3935e746c9a03ca52") || records[0];
+  let base = defaultRecord, split = "dev", axis = "score", ref = "401", metric = "mrr", selected = null;
+  let fixed = {...base.options,score:base.default};
+  let inspected = null;
+
+  function label(key,value) {
+    if (value === "off" || numericAxes.has(key) && value === "0") return "关闭";
+    if (value === "on") return "开启";
+    if (value === "precomputed") return key === "uni" ? "预计算 CLS" : "冻结 · 预计算";
+    if (value === "lora") return "在线 LoRA";
+    if (key === "score") return value+" 维";
+    return value;
+  }
+  function modelName(o) {
+    const left = [], right = [];
+    if(o.encoder !== "off") left.push(o.encoder);
+    if(o.deg !== "off") left.push(o.deg + (o.deg_encoder === "off" ? "" : o.deg_encoder));
+    if(o.cell_text !== "off") left.push("Cell"+o.cell_text);
+    if(o.uni !== "off") right.push(o.uni === "precomputed" ? "Uni" : "Uni-"+o.uni);
+    if(o.mol_text !== "off") right.push("Mol"+o.mol_text);
+    if(o.morgan === "on") right.push("Morgan");
+    return (left.join("+") || "∅")+" | "+(right.join("+") || "∅");
+  }
+  function describe(key,val){
+    return definitions[key][0]+" "+label(key,val);
+  }
+  function availableScope(r) {
+    return !!r.scores[split] && r.background === base.background && r.protocols[split] === base.protocols[split];
+  }
+  function unneeded(key,o) {
+    return key === "deg_encoder" && o.deg === "off" || key === "cell_mode" && o.encoder === "off";
+  }
+  function fixedMatches(r,mode) {
+    if(!availableScope(r)) return false;
+    const o = {...r.options,score:mode};
+    return axes.every(key=>{
+      if(key===axis || unneeded(key,o)) return true;
+      if(o[key]!==fixed[key]) return false;
+      if(key!=="score" && !unneeded(key,base.options) && base.options[key]===fixed[key]){
+        return r.implementations[key]===base.implementations[key];
+      }
+      return true;
+    });
+  }
+  function compatible(a,b) {
+    if(a.record.seed!==b.record.seed || a.record.background!==b.record.background ||
+       a.record.protocols[split]!==b.record.protocols[split]) return false;
+    if(axis==="score") return a.record.id === b.record.id;
+    if(a.mode!==b.mode) return false;
+    return Object.keys(a.record.implementations).every(key =>
+      key===axis || unneeded(key,a.record.options) || unneeded(key,b.record.options) ||
+      a.record.implementations[key]===b.record.implementations[key]);
+  }
+  function entries() {
+    return records.flatMap(record => Object.entries(record.scores[split]?.modes || {}).map(([mode,row]) =>
+      ({record,mode,row,value:axis==="score"?mode:record.options[axis]}))).filter(e=>
+      fixedMatches(e.record,e.mode) && !unneeded(axis,e.record.options));
+  }
+  // No best-of selection across repeated checkpoints within a seed.
+  function uniqueSeeds(rows) {
+    const counts = new Map();
+    rows.forEach(e=>counts.set(e.record.seed,(counts.get(e.record.seed)||0)+1));
+    return rows.filter(e=>counts.get(e.record.seed)===1);
+  }
+  function mean(rows,key) {
+    return average(uniqueSeeds(rows).map(e=>e.row[key]).filter(Number.isFinite));
+  }
+  function metricText(key,v) {
+    if(v===null || !Number.isFinite(v)) return "—";
+    if(key==="top10_pct") return v.toFixed(2)+"%";
+    return key==="mrr" ? v.toFixed(4) : (Number.isInteger(v)?fmtInt(v):v.toFixed(1));
+  }
+  function delta(rows, others, key) {
+    const d=[];
+    uniqueSeeds(rows).forEach(a=>{
+      const matches=uniqueSeeds(others).filter(b=>compatible(a,b) && Number.isFinite(b.row[key]));
+      if(matches.length===1 && Number.isFinite(a.row[key])) d.push(a.row[key]-matches[0].row[key]);
+    });
+    if(!d.length) return "缺少配对值";
+    const val=average(d), magnitude=Math.abs(val);
+    const digits=metrics[key][2], s=(val>0?"+":val<0?"−":"")+(Number.isInteger(magnitude)&&digits===1?magnitude:magnitude.toFixed(digits));
+    const cls=magnitude < 1e-12 ? "muted" : (val*(metrics[key][1]==="↑"?1:-1)>0?"improved":"worse");
+    return '<span class="'+cls+'">'+s+(key==="top10_pct"?" 个百分点":key==="mrr"?"":" 位")+' · '+d.length+' 对</span>';
+  }
+  const button = (value,text,selected,disabled,cls,attr) =>
+    '<button type="button" class="'+cls+'" '+attr+'="'+esc(value)+'" aria-pressed="'+selected+'"'+
+    (disabled?' disabled':'')+'>'+esc(text)+'</button>';
+  function renderFilters(){
+    $("axes").innerHTML=groups.map(([g,keys])=>'<div class="axis-group"><h3>'+g+'</h3>'+keys.map(k=>
+      button(k,definitions[k][0],k===axis,false,"axis","data-axis")).join("")+'</div>').join("");
+    $("filters").innerHTML=groups.map(([g,keys])=>'<div class="facet-block"><h3>'+g+'</h3>'+keys.map(k=>{
+      const compare=k===axis, inactive=unneeded(k,fixed) && !(k==="deg_encoder"&&axis==="deg" || k==="cell_mode"&&axis==="encoder");
+      return '<div class="facet-row" data-fixed="'+k+'"><div class="facet-title">'+definitions[k][0]+
+        (compare?'<span class="comparing">比较中</span>':'')+'</div><div class="chips">'+optionsFor(k).map(v=>
+          button(v,label(k,v),!compare && v===fixed[k],compare || inactive,"chip","data-opt")).join("")+'</div></div>';
+    }).join("")+'</div>').join("");
+    const presetOptions=records.filter(r=>r.scores[split]).map(r=>
+      '<option value="'+r.key+'"'+(r.key===base.key?' selected':'')+'>'+esc(modelName(r.options))+' · seed '+r.seed+' · '+r.key.slice(0,8)+'</option>').join("");
+    $("preset").innerHTML='<option value="">自选组合</option>'+presetOptions;
+    if(axes.some(k=>k!==axis && fixed[k] !== (k==="score"?base.default:base.options[k]))) $("preset").value="";
+    $("chosen").textContent=axis==="score"?modelName(fixed):axes.filter(k=>k!==axis&&!unneeded(k,fixed))
+      .map(k=>describe(k,fixed[k])).join(" · ");
+  }
+  function renderTable(list) {
+    const values=optionsFor(axis), by=v=>list.filter(e=>e.value===v);
+    const tested=values.filter(v=>by(v).length);
+    if(!tested.includes(ref)) ref=tested[0] || values[0];
+    if(!values.includes(inspected)) inspected=ref;
+    $("reference").innerHTML=tested.length?tested.map(v=>'<option value="'+esc(v)+'"'+(v===ref?' selected':'')+'>'+esc(label(axis,v))+'</option>').join(""):'<option>暂无实测</option>';
+    $("reference").disabled=tested.length<2;
+    $("coverage").textContent=tested.length?tested.length+" 个选项有实测成绩。差值按相同 seed 配对。":"当前固定设置还没有实测成绩。";
+    const headers=values.map(v=>'<th scope="col" data-column="'+esc(v)+'" class="'+(v===ref?"refcol":"")+'"><button type="button" class="inspect-option header-name focus-token" data-inspect="'+esc(v)+'" aria-pressed="'+(inspected===v)+'" aria-controls="model-settings" aria-label="'+esc("查看配置，"+describe(axis,v))+'">'+esc(label(axis,v))+
+      '</button><span class="sub">'+(v===ref && tested.length?"参照 · ":"")+(by(v).length?unique(by(v).map(e=>e.record.seed)).length+" 个 seed":"待测")+'</span></th>').join("");
+    const rows=Object.entries(metrics).map(([key,m])=>'<tr><th scope="row">'+m[0]+" "+m[1]+'</th>'+values.map(v=>{
+      const group=by(v), x=mean(group,key), isRef=v===ref;
+      return '<td data-column="'+esc(v)+'" class="'+(isRef?"refcol":"")+'"><span class="metric">'+
+        (x===null?'—':metricText(key,x))+'</span><span class="sub">'+
+        (!group.length?"待测":x===null?(group.some(e=>Number.isFinite(e.row[key]))?"同 seed 有多份权重":"未报告"):
+        isRef?"参照值":delta(group,by(ref),key))+'</span></td>';
+    }).join("")+'</tr>').join("");
+    $("scores").innerHTML='<thead><tr><th scope="col">'+(split==="dev"?"Dev 开发集":"Test 测试集")+'</th>'+headers+'</tr></thead><tbody>'+rows+'</tbody>';
+    $("metric-note").textContent="点击列名或分数，在下方查看该选项的配置。中位排名取中间值，K50 取覆盖一半查询的最小整数 K。";
+  }
+  const featureNames = {
+    "State-S0FT":"State SE-600M · S0 微调 best298",State:"State SE-600M",
+    Dire:"Dire · 按上调和下调分别列出基因",Tag:"Tag · 给每个基因标注方向",
+    "Tag&Dire":"Tag & Dire · 两种文本联合",Up:"Up · 仅上调基因",Down:"Down · 仅下调基因",
+    CellUpDown:"CellUpDown · 细胞描述与上下调基因",
+    "@3.7":"Qwen3.7 API","@4B":"Qwen3-Embedding-4B · 最后一层","@8B":"Qwen3-Embedding-8B · 倒数第 4 层"
+  };
+  const parameterNames = {
+    inverse_temperature:"逆温度",weight:"权重",smoothing_weight:"平滑权重",mode:"分组方式",
+    routing_scale:"路由缩放",strength:"强度",exact_weight:"精确匹配权重",text_temperature:"文本温度",
+    text_neighbor_blend:"文本近邻混合系数",response_blend:"响应混合系数",temperature:"温度",
+    gain:"增益",values:"记忆值",residual_weight:"残差权重"
+  };
+  function settingValue(key,o){
+    if(unneeded(key,o)) return key==="deg_encoder"?"不适用（DEG 文本关闭）":"不适用（表达编码器关闭）";
+    const v=o[key];
+    if(numericAxes.has(key)&&Number(v)>0) return fmtInt(v)+({querybank:" 条训练查询",conditioning:" 组",neighbors:" 个训练分子",response_memory:" 条训练响应"})[key];
+    return featureNames[v] || label(key,v);
+  }
+  function archivedDescription(key,e){
+    const a=e.record.architecture, d=e.record.retrieval_details, v=key==="score"?e.mode:e.record.options[key];
+    if(v==="off" || numericAxes.has(key)&&v==="0" || unneeded(key,e.record.options)) return "";
+    const parts=[];
+    if(key==="score"){
+      if(+v===a.projection) parts.push("仅用 "+v+" 维基础表示打分");
+      else if(a.bank_size>0 && +v===a.projection+1+a.groups) parts.push(a.projection+" 维基础表示 + 1 项候选偏移 + "+a.groups+" 项条件亲和度");
+      if(a.similarity) parts.push(a.similarity==="cosine"?"基础相似度为余弦":a.similarity);
+    }
+    if(key==="encoder"){
+      if(a.cell_dim) parts.push("每个表达状态 "+fmtInt(a.cell_dim)+" 维");
+      if(a.cell_representation==="before_delta") parts.push("输入基线 S0 和处理变化 St − S0");
+      else if(a.cell_representation&&a.cell_representation!=="unknown") parts.push(a.cell_representation);
+      if(a.delta_gain!=null) parts.push("评估时变化量增益 "+a.delta_gain);
+    }
+    if(key==="mol_text"&&a.mol_text_dim) parts.push(fmtInt(a.mol_text_dim)+" 维");
+    if(key==="uni"&&a.uni_dim) parts.push(fmtInt(a.uni_dim)+" 维");
+    if(key==="morgan"&&a.morgan_bits) parts.push(fmtInt(a.morgan_bits)+" 位");
+    if(key==="querybank"&&a.affinity) parts.push("亲和度 "+a.affinity);
+    if(key==="context") parts.push(...Object.entries(a.context||{}).map(([k,n])=>k+" 增益 "+n));
+    for(const [k,n] of Object.entries(d?.[key]||{})) {
+      if(!Object.hasOwn(parameterNames,k)) continue;
+      const word=({linear:"线性",molecule:"分子表示"})[n]??n;
+      parts.push(parameterNames[k]+" "+word);
+    }
+    return parts.join(" · ");
+  }
+  function renderInspection(list){
+    const o={...fixed,[axis]:inspected}, matches=list.filter(e=>e.value===inspected);
+    const seeds=unique(matches.map(e=>e.record.seed));
+    const common=fn=>unique(matches.map(fn)).join(" ／ ");
+    const fact=(name,val)=>'<div class="setting"><dt>'+esc(name)+'</dt><dd>'+esc(val)+'</dd></div>';
+    const row=key=>{
+      const details=common(e=>archivedDescription(key,e));
+      return '<div class="setting'+(key===axis?' comparing-setting':'')+'" data-setting="'+key+'"><dt>'+esc(definitions[key][0])+
+        (key===axis?'<span class="compare-label">当前比较</span>':'')+'</dt><dd>'+esc(settingValue(key,o))+
+        (details?'<small>'+esc(details)+'</small>':'')+'</dd></div>';
+    };
+    const group=(name,rows,note="")=>'<section><h4>'+name+'</h4>'+(note?'<p class="note">'+note+'</p>':'')+'<dl>'+rows+'</dl></section>';
+    $("model-selection").innerHTML='<strong>'+esc(modelName(o))+'</strong><span>'+esc(definitions[axis][0]+" · "+label(axis,inspected))+
+      '</span><small>'+esc((split==="dev"?"Dev":"Test")+(matches.length?" 实测 · "+seeds.length+" 个 seed":" 待测 · 显示所选设置"))+'</small>';
+    let cell=groups[1][1].map(row).join(""), retrieval=groups[0][1].map(row).join("");
+    if(matches.length){
+      const dims=common(e=>(e.record.architecture.cell_text_dims||[]).map(fmtInt).join(" + "));
+      if(dims) cell+=fact("细胞侧文本向量维度",dims+" 维");
+      const scale=common(e=>e.record.architecture.text_gain??"未记录");
+      if(o.deg!=="off" || o.cell_text!=="off") cell+=fact("评估时文本缩放",scale);
+      retrieval+=fact("检索范围",common(e=>{
+        const scope=e.record.retrieval_details?.scope?.[split], counts=e.record.scores[split];
+        return [scope?.all_doses?"全部剂量":null,fmtInt(e.row.queries)+" 条查询",
+          (scope?.split_candidates?"本划分全部 ":"")+fmtInt(counts.candidates)+" 个候选分子",
+          scope?.index_ties?"同分时按候选分子 ID 的排序决定名次":null].filter(Boolean).join(" · ");
+      }));
+    }
+    $("model-settings").innerHTML='<div class="feature-grid">'+group("细胞侧特征",cell)+group("分子侧特征",groups[2][1].map(row).join(""))+
+      '</div>'+group("检索参数",retrieval,matches.length?"打分维度对应本列的评估方式。查询库、近邻与背景校正列出该权重归档的检索设置。":"");
+  }
+  function svgText(x,y,s,attr="") {return '<text x="'+x+'" y="'+y+'" '+attr+'>'+esc(s)+'</text>';}
+  function seedMark(seed,x,y,r,title=""){
+    const shapes=['<circle r="'+r+'"/>','<rect x="'+(-r)+'" y="'+(-r)+'" width="'+2*r+'" height="'+2*r+'"/>',
+      '<path d="M0 '+(-r*1.25)+' L'+(r*1.2)+' '+r+' H'+(-r*1.2)+' Z"/>'];
+    return '<g class="seed-mark" transform="translate('+x+' '+y+')" fill="'+color(seed)+'" stroke="white" stroke-width=".7">'+
+      (title?'<title>'+esc(title)+'</title>':'')+shapes[Math.abs(seed-1)%shapes.length]+'</g>';
+  }
+  function drawScatter(list){
+    const vals=optionsFor(axis).filter(v=>list.some(e=>e.value===v&&Number.isFinite(e.row[metric])));
+    if(!vals.length){$("scatter").innerHTML='<p class="empty">当前指标暂无实测点。</p>';$("scatter-caption").textContent="";return;}
+    const width=Math.max(440,vals.length*110+65), height=182, left=59, top=16, bottom=140;
+    const numbers=list.map(e=>e.row[metric]).filter(Number.isFinite);
+    const min=Math.min(...numbers), max=Math.max(...numbers), pad=Math.max((max-min)*0.20, max===min?(Math.abs(max)*.03||.001):.000001);
+    const lo=Math.max(0,min-pad),hi=max+pad, y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
+    const slot=(width-left-18)/vals.length;
+    let plot="";
+    for(let i=0;i<4;i++){
+      const v=lo+(hi-lo)*i/3;
+      plot+='<line class="gridline" x1="'+left+'" x2="'+(width-12)+'" y1="'+y(v)+'" y2="'+y(v)+'"/>'+
+        svgText(left-8,y(v)+4,metricText(metric,v),'text-anchor="end"');
+    }
+    vals.forEach((v,i)=>{
+      const rows=list.filter(e=>e.value===v&&Number.isFinite(e.row[metric])).sort((a,b)=>a.record.seed-b.record.seed);
+      const x=left+(i+.5)*slot, avg=mean(rows,metric);
+      plot+=svgText(x,bottom+23,label(axis,v),'text-anchor="middle"');
+      if(avg!==null)plot+='<line x1="'+(x-22)+'" x2="'+(x+22)+'" y1="'+y(avg)+'" y2="'+y(avg)+'" stroke="#333" stroke-width="2"/>';
+      rows.forEach((e,j)=>{
+        const dx=rows.length===1?0:(j/(rows.length-1)-.5)*Math.min(40,rows.length*10);
+        plot+=seedMark(e.record.seed,x+dx,y(e.row[metric]),3.7,label(axis,v)+" · seed "+e.record.seed+" · "+metricText(metric,e.row[metric]));
+      });
+    });
+    $("scatter").innerHTML='<svg role="img" aria-label="各选项的逐 seed 散点与均值" viewBox="0 0 '+width+' '+height+'">'+plot+'</svg>';
+    $("scatter-caption").innerHTML=unique(list.map(e=>e.record.seed)).sort((a,b)=>a-b).map(s=>
+      '<svg aria-hidden="true" class="legend-marker" viewBox="0 0 12 12">'+seedMark(s,6,6,4)+'</svg> seed '+s).join("　")+
+      "　 ━ 各 seed 的均值"+(unique(list.map(e=>e.record.seed)).length===1?"　当前只有一个 seed。":"");
+  }
+  function keyOf(e){return e.record.key+"/"+e.mode;}
+  function renderRuns(list) {
+    const sorted=list.slice().sort((a,b)=>a.record.seed-b.record.seed || Number(b.mode)-Number(a.mode));
+    if(!sorted.some(e=>keyOf(e)===selected))selected=sorted[0]?keyOf(sorted[0]):null;
+    $("runs-count").textContent=unique(sorted.map(e=>e.record.id)).length+" 份权重 · "+sorted.length+" 条评分";
+    $("run-table").innerHTML='<thead><tr><th>模型</th><th>打分</th><th>seed</th><th>checkpoint epoch</th><th>MRR</th><th>Hits@10</th><th>中位排名</th></tr></thead><tbody>'+
+      sorted.map(e=>'<tr class="'+(selected===keyOf(e)?"selected":"")+'"><td><button class="table-button" data-run="'+keyOf(e)+'">'+esc(modelName(e.record.options))+
+      '</button></td><td>'+e.mode+' 维</td><td>'+e.record.seed+'</td><td>'+e.record.epoch+'</td><td>'+metricText("mrr",e.row.mrr)+'</td><td>'+metricText("top10_pct",e.row.top10_pct)+
+      '</td><td>'+metricText("median_rank",e.row.median_rank)+'</td></tr>').join("")+'</tbody>';
+    if(!selected){$("run-detail").innerHTML='<p class="empty">该组合还没有可查看的实验记录。</p>';return;}
+    const entry=sorted.find(e=>keyOf(e)===selected), subsets=Object.entries(entry.row.by_dataset || {});
+    const subTable=subsets.length?'<div class="scroll"><table><thead><tr><th>数据集</th><th>查询</th><th>MRR</th><th>Hits@10</th></tr></thead><tbody>'+
+      subsets.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+fmtInt(v.queries)+'</td><td>'+metricText("mrr",v.mrr)+'</td><td>'+metricText("top10_pct",v.top10_pct)+'</td></tr>').join("")+
+      '</tbody></table></div>':'<p>归档未提供数据集明细。</p>';
+    $("run-detail").innerHTML='<div class="details-grid"><div class="detail-box"><h3>'+entry.mode+' 维 · '+(split==="dev"?"Dev":"Test")+' 各数据集</h3><p>各行共用 '+fmtInt(entry.record.scores[split].candidates)+
+      ' 个候选分子。</p>'+subTable+'</div><div class="detail-box"><h3>训练轨迹 · Dev</h3><div id="history"></div></div></div>';
+    drawHistory(entry,sorted);
+  }
+  function drawHistory(entry,all) {
+    const candidates=all.filter(e=>e.mode===entry.mode && e.value===entry.value && e.record.background===entry.record.background &&
+      Object.keys(entry.record.implementations).every(k=>e.record.implementations[k]===entry.record.implementations[k]));
+    const lines=candidates.map(e=>({seed:e.record.seed,points:e.record.history.filter(p=>p.mode===e.mode && Number.isFinite(p[metric]))})).filter(line=>line.points.length);
+    if(!lines.length){$("history").innerHTML='<p>归档只提供 checkpoint 成绩，未提供该打分方式和指标的逐轮记录。</p>';return;}
+    const points=lines.flatMap(l=>l.points), vals=points.map(p=>p[metric]), epochs=points.map(p=>p.epoch);
+    const x0=Math.min(...epochs), x1=Math.max(...epochs), y0=Math.min(...vals), y1=Math.max(...vals);
+    const X=x=>52+(x-x0)/(x1-x0||1)*324, Y=y=>122-(y-y0)/(y1-y0||1)*90;
+    const chart=lines.map(l=>'<polyline fill="none" stroke="'+color(l.seed)+'" stroke-width="2" points="'+l.points.map(p=>X(p.epoch)+","+Y(p[metric])).join(" ")+'"/>'+
+      l.points.map(p=>seedMark(l.seed,X(p.epoch),Y(p[metric]),2.8,"seed "+l.seed+" · epoch "+p.epoch+" · "+metricText(metric,p[metric]))).join("")).join("");
+    $("history").innerHTML='<p>'+metrics[metric][0]+' · '+lines.map(l=>"seed "+l.seed).join(" / ")+'</p><div class="trajectory"><svg viewBox="0 0 405 155" role="img" aria-label="开发集逐轮轨迹">'+
+      svgText(48,125,metricText(metric,y0),'text-anchor="end"')+svgText(48,35,metricText(metric,y1),'text-anchor="end"')+chart+
+      svgText(50,149,"epoch "+x0)+svgText(380,149,"epoch "+x1,'text-anchor="end"')+'</svg></div>';
+  }
+  function renderArchitecture(r) {
+    const a=r.architecture, list=(v)=>v?.length?v.join(" + "):"—";
+    const box=(head,lines)=>'<div class="archbox"><h3>'+head+'</h3>'+lines.map(s=>'<p>'+esc(s)+'</p>').join("")+'</div>';
+    const main=box("输入与投影",[
+      modelName(r.options), "细胞表达 "+a.cell_dim+" 维 · 文本分量 "+list(a.cell_text_dims)+" 维",
+      [r.options.uni!=="off"?"分子结构 "+a.uni_dim+" 维":null,r.options.mol_text!=="off"?"分子文本 "+a.mol_text_dim+" 维":null,
+       r.options.morgan==="on"?"Morgan "+a.morgan_bits+" 位":null].filter(Boolean).join(" · "),
+      "隐藏层 "+a.hidden+" 维 · 双侧投影 "+a.projection+" 维 · "+a.similarity,
+      "输出 adapter "+list(a.adapters)+" · 瓶颈 "+a.adapter_dim+" 维"
+    ]);
+    const scoring=box("检索打分",[
+      a.projection===384 && a.groups===16 && a.bank_size ? "401 维由 384 维基础表示、1 项候选偏移和 16 项条件亲和度组成。" : "基础投影 "+a.projection+" 维，实测打分维度见逐次评估。",
+      "训练查询库 "+fmtInt(a.bank_size)+" · "+a.affinity+" · "+a.groups+" 组",
+      "训练分子近邻 "+a.neighbors+" · 响应近邻 "+a.memory,
+      "细胞背景增益 "+Object.entries(a.context).map(([k,v])=>k+" "+v).join(" / ")
+    ]);
+    const training=box("训练与选权重",[
+      "计划 "+a.epochs+" 轮 · 采用归档 epoch "+r.epoch+" · seed "+r.seed,
+      a.world+" 卡 × 每卡 "+a.batch+" × 累积 "+a.accum+" · "+a.precision,
+      "学习率 "+a.lr+" · "+a.direction+" "+a.loss+" · 温度 "+a.temperature,
+      "调度监控 "+a.monitor+" · 表达组合 "+a.cell_representation
+    ]);
+    $("architecture").innerHTML='<div class="archgrid">'+main+scoring+training+'</div><details class="trace"><summary>核对来源与模型简称</summary>'+
+      '<p><code>'+esc(r.commit)+'</code> · checkpoint SHA-256 <code>'+esc(r.id)+'</code></p>'+
+      '<p>State-S0FT 为冻结的 S0 微调 State。Dire 表示上下调方向列表。Cell 和 Mol 分别是细胞与分子描述向量，@ 表示文本编码器。Uni 为 UniMol2。Morgan 表示分子指纹。</p>'+
+      '<ul>'+Object.entries(r.sources).map(([name,sha])=>'<li>'+esc(name)+' · <code>'+esc(sha)+'</code></li>').join("")+'</ul></details>';
+  }
+  function render() {
+    $("split").innerHTML=["dev","test"].map(s=>button(s,s==="dev"?"Dev 开发集":"Test 测试集",s===split,false,"","data-split")).join("");
+    const population=base.scores[split], row=population?.modes[base.default] || Object.values(population?.modes || {})[0];
+    $("population").textContent="strict_v3　/　TAS ≥ 0.2　/　"+(population?fmtInt(row.queries)+" 条查询 · "+fmtInt(population.candidates)+" 个候选分子":"该归档暂无此划分")+"　/　"+base.commit.slice(0,8);
+    $("title").textContent=definitions[axis][0];$("explain").textContent=definitions[axis][2];
+    renderFilters();
+    const list=entries();
+    renderTable(list);renderInspection(list);drawScatter(list);renderRuns(list);
+    renderArchitecture(list.find(e=>keyOf(e)===selected)?.record || base);
+  }
+  function applyPreset(r){base=r;fixed={...r.options,score:r.default};ref=axis==="score"?r.default:r.options[axis];selected=null;inspected=null;}
+  $("axes").onclick=ev=>{const b=ev.target.closest("[data-axis]");if(!b)return;axis=b.dataset.axis;
+    if(axis==="deg_encoder"&&fixed.deg==="off")fixed.deg="Dire";
+    ref=fixed[axis];selected=null;inspected=null;render();};
+  $("filters").onclick=ev=>{const b=ev.target.closest("[data-opt]");if(!b||b.disabled)return;
+    const key=b.closest("[data-fixed]").dataset.fixed;fixed[key]=b.dataset.opt;
+    if(key==="deg"&&fixed.deg!=="off"&&fixed.deg_encoder==="off")fixed.deg_encoder="@3.7";
+    if(key==="encoder"&&fixed.encoder!=="off"&&fixed.cell_mode==="off")fixed.cell_mode="precomputed";
+    selected=null;render();};
+  $("split").onclick=ev=>{const b=ev.target.closest("[data-split]");if(!b)return;split=b.dataset.split;
+    const next=records.find(r=>r.scores[split]);if(!base.scores[split] && next)applyPreset(next);
+    selected=null;render();};
+  $("preset").onchange=ev=>{const r=records.find(v=>v.key===ev.target.value);if(r)applyPreset(r);render();};
+  $("reference").onchange=ev=>{ref=ev.target.value;inspected=ref;render();};
+  $("scores").onclick=ev=>{const col=ev.target.closest("[data-column]");if(!col)return;
+    inspected=col.dataset.column;
+    for(const b of $("scores").querySelectorAll("[data-inspect]")) b.setAttribute("aria-pressed",String(b.dataset.inspect===inspected));
+    renderInspection(entries());};
+  $("reset").onclick=()=>{axis="score";applyPreset(defaultRecord);render();};
+  $("plot-metric").innerHTML=Object.entries(metrics).map(([k,m])=>'<option value="'+k+'">'+m[0]+'</option>').join("");
+  $("plot-metric").onchange=ev=>{metric=ev.target.value;render();};
+  $("run-table").onclick=ev=>{const b=ev.target.closest("[data-run]");if(!b)return;selected=b.dataset.run;render();};
+  if (window.matchMedia("(max-width:720px)").matches) document.querySelector(".facets").open=false;
+  // Draw the ridges once per resize. Scrolling moves the composited surface only.
+  const terrain=document.querySelector(".terrain"), canvas=$("contours");
+  function drawContours(){
+    const w=terrain.clientWidth,h=terrain.clientHeight;
+    if(!w||!h)return;
+    const ratio=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    const ctx=canvas.getContext("2d");if(!ctx)return;
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    const x0=w*.66,y0=h*.48,unit=Math.max(w*.49,h*.84);
+    const colors=ctx.createLinearGradient(w*.16,h*.89,w*.95,0);
+    [[0,"#464646"],[.22,"#909090"],[.41,"#dedede"],[.55,"#939393"],[.77,"#cbcbcb"],[1,"#777777"]].forEach(([stop,c])=>colors.addColorStop(stop,c));
+    for(let i=68;i>=0;i--){
+      const f=i/68,r=(.043+1.32*Math.pow(f,1.48))*unit;
+      ctx.beginPath();
+      for(let j=0;j<=300;j++){
+        const t=j*2*Math.PI/300;
+        const wave=1+.12*Math.sin(3*t+.6+1.9*f)+.073*Math.cos(5*t-1.1*f)+.035*Math.sin(8*t+3*f);
+        const u=Math.cos(t)*r*wave,v=Math.sin(t)*r*wave;
+        const x=x0+u+v*.22-unit*.23*f, y=y0+v*.56-u*.20+h*.26*f;
+        if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.closePath();ctx.fillStyle=i===0?"#191919":"#242424";ctx.fill();
+      ctx.strokeStyle=colors;ctx.globalAlpha=.28+.50*Math.pow(Math.sin(f*Math.PI),.55);
+      ctx.lineWidth=.65+1.15*f;ctx.stroke();ctx.globalAlpha=1;
+    }
+  }
+  if(window.ResizeObserver)new ResizeObserver(drawContours).observe(terrain);
+  else window.addEventListener("resize",drawContours);
+  drawContours();
+  render();
+})();
+</script>
+<script>
+const query=new URLSearchParams(location.search);
+const back=document.querySelector('.site-sections a');
+if(query.get('from')==='with-lincs') back.href='results-with-lincs.html';
+query.delete('from');
+back.search=query.toString();
+</script></body></html>
